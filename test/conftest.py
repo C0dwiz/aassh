@@ -6,7 +6,6 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def mock_rich_console() -> Generator[Mock, None, None]:
-    """Автоматически мокает rich.console для всех тестов"""
     with pytest.MonkeyPatch().context() as mp:
         mock_console = Mock()
         mp.setattr("aassh.console", mock_console)
@@ -15,7 +14,6 @@ def mock_rich_console() -> Generator[Mock, None, None]:
 
 @pytest.fixture
 def mock_subprocess() -> Generator[Mock, None, None]:
-    """Фикстура для мока subprocess"""
     with pytest.MonkeyPatch().context() as mp:
         mock_subprocess = Mock()
         mp.setattr("aassh.subprocess", mock_subprocess)

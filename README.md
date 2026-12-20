@@ -1,107 +1,108 @@
-# aassh - SSH Connection Manager
+# aassh
 
-<div align="center">
+A lightweight CLI for managing and launching SSH/Mosh connections by profile name.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/C0dWiz/aassh/releases)
-[![Python](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey.svg)](https://github.com/C0dWiz/aassh)
+`aassh` stores connection profiles in a local YAML file and provides a fast, interactive terminal workflow for selecting and connecting to hosts.
 
+## Features
 
-*Simple and convenient SSH connection manager with Mosh support*
+- **Profile-based connections** — connect with a short name instead of full SSH arguments
+- **SSH and Mosh support** — use standard SSH or Mosh for unstable/mobile networks
+- **Interactive selection** — browse profiles in a terminal table and filter by name, description, or tag
+- **Profile management** — add, edit, and delete profiles from the CLI
+- **Import/export** — back up profiles as YAML or import them into an existing config
+- **OpenSSH import** — import host aliases from `~/.ssh/config`
+- **Safe execution** — commands are executed without shell interpolation
+- **Fast startup** — the rich terminal UI is loaded only when needed
 
-</div>
+## Requirements
 
-## 📋 Description
+- Python 3.8+
+- OpenSSH client (`ssh`) for SSH connections
+- [Mosh](https://mosh.org/) (optional, only for Mosh profiles)
 
-aassh is a lightweight command-line tool for managing SSH connections. It allows you to save, organize, and quickly connect to your SSH servers using convenient aliases instead of memorizing IP addresses and parameters. Includes full Mosh support for better mobile connectivity.
+## Installation
 
-## ✨ Features
-
-- 🔐 **Security**: Designed to work with SSH keys
-- 📝 **Simple Management**: Intuitive command-line interface
-- 🚀 **Fast Connection**: Instant access to servers by name
-- 🔄 **Flexible Configuration**: Easy editing of connection parameters
-- 📦 **Easy Installation**: Single script for installation and setup
-- 🛜 **Mosh Support**: Better connectivity for unstable networks
-- 🎨 **Rich Interface**: Beautiful terminal UI with colors and tables
-
-## 🚀 Installation
-
-### Installation and Usage Instructions
-
-1. Installation via script (safe flow):
-
-```bash
-# Download installer
-curl -fsSL -o install.sh https://raw.githubusercontent.com/C0dWiz/aassh/dev/install.sh
-
-# (Optional) inspect before running
-less install.sh
-
-# Run installer
-bash install.sh
-
-# Update PATH (if needed)
-export PATH="$PATH:${HOME}/.local/bin"
-```
-
-2. Installation from source (pip):
+### Install from source (recommended)
 
 ```bash
 git clone https://github.com/C0dWiz/aassh.git
 cd aassh
+bash install.sh
+```
+
+The installer creates:
+
+- an isolated virtual environment at `~/.local/share/aassh/venv`
+- a launcher at `~/.local/bin/aassh`
+
+If `~/.local/bin` is not in your `PATH`, add it:
+
+```bash
+export PATH="$PATH:$HOME/.local/bin"
+```
+
+### Install with pip
+
+```bash
 python3 -m pip install .
 ```
 
-3. **Usage:**
+### Run without installing
+
 ```bash
-# Interactive mode (beautiful interface)
+python3 -m aassh --help
+```
+
+## Usage
+
+```bash
+# Launch interactive profile selection
 aassh
 
 # List all profiles
-aassh -l
+aassh --list
 
-# Filter profiles
-aassh -f production
+# Filter profiles (works with --list or interactive mode)
+aassh --list --filter production
+aassh --interactive --filter mosh
 
-# Connect to specific profile
-aassh aws-prod
+# Connect to a profile directly
+aassh my-server
 
-# Add new profile
+# Manage profiles
 aassh --add
+aassh --edit my-server
+aassh --delete my-server
 
-# Edit existing profile
-aassh --edit home-server
-
-# Delete profile
-aassh --delete office-jumpbox
-
-# Check Mosh installation
-aassh --check-mosh
-
-# Export profiles
+# Import/export profiles
 aassh --export ./backup.yml
-
-# Import profiles
 aassh --import ./backup.yml
 
 # Import hosts from OpenSSH config
 aassh --import-ssh-config
+aassh --import-ssh-config ~/.ssh/config
+
+# Create a sample config
+aassh --create-sample-config
+
+# Check Mosh availability
+aassh --check-mosh
 
 # Show version
-aassh -v
+aassh --version
 ```
 
-4. Uninstall:
+## Configuration
 
-```bash
-bash install.sh --uninstall
+Profiles are stored in:
+
+```text
+~/.aassh/config.yml
 ```
 
-## ⚙️ Configuration
+Example configuration:
 
-Sample configuration (~/.aassh/config.yml):
 ```yaml
 profiles:
   home-server:
@@ -118,36 +119,56 @@ profiles:
     description: Production web server
     tags: [aws, production]
 
-  office-jumpbox:
-    host: jumpbox.company.com
-    user: myuser
-    key: ~/.ssh/company_key
-    description: Corporate jump server
-    tags: [work, vpn]
-
   mobile-server:
     host: mobile.example.com
     user: mobile_user
     use_mosh: true
     mosh_port_range: 60000:61000
-    description: Server with Mosh for mobile connections
+    description: Mobile connection over Mosh
     tags: [mosh, mobile]
 ```
 
-## 🤝 Contributing
+### Profile fields
 
-1. Fork the project
-2. Create a branch for your changes (git checkout -b feature/amazing-feature)
-3. Commit your changes (git commit -m 'Add amazing feature')
-4. Push to the branch in your fork (git push origin feature/amazing-feature)
-5. Open a Pull Request
+| Field | Type | Description |
+|---|---|---|
+| `host` | string | Target host (required) |
+| `user` | string | SSH username |
+| `port` | integer | SSH port |
+| `key` | string | Path to SSH private key |
+| `description` | string | Human-readable description |
+| `tags` | list[string] | Tags used for filtering |
+| `use_mosh` | boolean | Connect with Mosh instead of SSH |
+| `mosh_args` | list[string] | Extra arguments passed to Mosh |
+| `mosh_port_range` | string | UDP port or range (e.g. `60001` or `60000:61000`) |
 
-## 📜 License
+## Development
 
-Distributed under the MIT License. See the [LICENSE](LICENSE) file for more information.
+```bash
+python3 -m pip install -e '.[dev]'
+python3 -m pytest -q
+```
 
-## 📞 Support
+## Project structure
 
-- 🐛 [Report a bug](https://github.com/C0dwiz/aassh/issues)
-- 💡 [Suggest an improvement](https://github.com/C0dwiz/aassh/issues)
-- 📧 [Contact the author](https://github.com/C0dwiz)
+```text
+aassh/
+  __init__.py      Public package exports / compatibility layer
+  __main__.py      Entry point for `python -m aassh`
+  cli.py           CLI parsing and command handlers
+  config.py        YAML config loading and persistence
+  connection.py    SSH/Mosh execution
+  model.py         Profile model and application errors
+  ssh_import.py    Import from OpenSSH config
+  ui.py            Lazy Rich UI wrappers
+```
+
+## Uninstall
+
+```bash
+bash install.sh --uninstall
+```
+
+## License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
